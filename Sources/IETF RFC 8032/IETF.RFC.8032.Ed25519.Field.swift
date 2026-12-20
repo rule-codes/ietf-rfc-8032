@@ -15,12 +15,11 @@ extension IETF.RFC.`8032`.Ed25519 {
             self.l4 = l4
         }
 
-        init(littleEndian bytes: [UInt8]) {
-            precondition(bytes.count == 32)
+        init(littleEndian bytes: InlineArray<32, UInt8>) {
             func word(_ index: Int) -> UInt64 {
                 var word: UInt64 = 0
-                for byte in bytes[(8 * index)..<(8 * index + 8)].reversed() {
-                    word = word << 8 | UInt64(byte)
+                for offset in stride(from: 8 * index + 7, through: 8 * index, by: -1) {
+                    word = word << 8 | UInt64(bytes[offset])
                 }
                 return word
             }
@@ -51,7 +50,7 @@ extension IETF.RFC.`8032`.Ed25519.Field {
 
     static let d2 = d + d
 
-    static let sqrtM1 = Self(2, 0, 0, 0, 0).power(ones: 253, zeros: [2])
+    static let sqrtM1 = Self(2, 0, 0, 0, 0).power(ones: 253, zeros: 1 << 2)
 
     var carried: Self {
         var h = self
@@ -68,7 +67,7 @@ extension IETF.RFC.`8032`.Ed25519.Field {
         return h
     }
 
-    var bytes: [UInt8] {
+    var bytes: InlineArray<32, UInt8> {
         var h = carried.carried
         var q = (h.l0 &+ 19) >> 51
         q = (h.l1 &+ q) >> 51
@@ -85,27 +84,24 @@ extension IETF.RFC.`8032`.Ed25519.Field {
         h.l4 &+= h.l3 >> 51
         h.l3 &= Self.mask
         h.l4 &= Self.mask
-        let words = [
+        let words: InlineArray<4, UInt64> = [
             h.l0 | h.l1 << 51,
             h.l1 >> 13 | h.l2 << 38,
             h.l2 >> 26 | h.l3 << 25,
             h.l3 >> 39 | h.l4 << 12,
         ]
-        var bytes: [UInt8] = []
-        bytes.reserveCapacity(32)
-        for word in words {
-            for shift in stride(from: 0, to: 64, by: 8) {
-                bytes.append(UInt8(truncatingIfNeeded: word >> UInt64(shift)))
-            }
+        var bytes = InlineArray<32, UInt8>(repeating: 0)
+        for index in 0..<32 {
+            bytes[index] = UInt8(truncatingIfNeeded: words[index >> 3] >> UInt64(8 * (index & 7)))
         }
         return bytes
     }
 
     var isNegative: Bool { bytes[0] & 1 == 1 }
 
-    var isZero: Bool { bytes.reduce(0, |) == 0 }
+    var isZero: Bool { IETF.RFC.`8032`.Ed25519.equal(bytes, Self.zero.bytes) }
 
-    func equals(_ other: Self) -> Bool { bytes == other.bytes }
+    func equals(_ other: Self) -> Bool { IETF.RFC.`8032`.Ed25519.equal(bytes, other.bytes) }
 
     static func + (lhs: Self, rhs: Self) -> Self {
         Self(lhs.l0 &+ rhs.l0, lhs.l1 &+ rhs.l1, lhs.l2 &+ rhs.l2, lhs.l3 &+ rhs.l3, lhs.l4 &+ rhs.l4).carried
@@ -155,20 +151,20 @@ extension IETF.RFC.`8032`.Ed25519.Field {
 
     var squared: Self { self * self }
 
-    func power(ones: Int, zeros: [Int]) -> Self {
+    func power(ones: Int, zeros: UInt64) -> Self {
         var result = Self.one
         for index in stride(from: ones - 1, through: 0, by: -1) {
             result = result.squared
-            if !zeros.contains(index) {
+            if index >= 64 || zeros >> UInt64(index) & 1 == 0 {
                 result *= self
             }
         }
         return result
     }
 
-    var inverse: Self { power(ones: 255, zeros: [2, 4]) }
+    var inverse: Self { power(ones: 255, zeros: 1 << 2 | 1 << 4) }
 
-    var root: Self { power(ones: 252, zeros: [1]) }
+    var root: Self { power(ones: 252, zeros: 1 << 1) }
 
     static func swap(_ a: inout Self, _ b: inout Self, _ bit: UInt64) {
         let mask = 0 &- bit

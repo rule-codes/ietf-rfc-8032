@@ -13,13 +13,12 @@ extension IETF.RFC.`8032`.Ed25519 {
             self.t = t
         }
 
-        init?(decoding bytes: [UInt8]) {
-            guard bytes.count == 32 else { return nil }
+        init?(decoding bytes: InlineArray<32, UInt8>) {
             let sign = bytes[31] >> 7
             var cleared = bytes
             cleared[31] &= 0x7F
             let y = Field(littleEndian: cleared)
-            guard y.bytes == cleared else { return nil }
+            guard IETF.RFC.`8032`.Ed25519.equal(y.bytes, cleared) else { return nil }
             let yy = y.squared
             let u = yy - .one
             let v = Field.d * yy + .one
@@ -45,13 +44,15 @@ extension IETF.RFC.`8032`.Ed25519.Point {
     static let identity = Self(x: .zero, y: .one, z: .one, t: .zero)
 
     static let base: Self = {
-        guard let base = Self(decoding: [0x58] + [UInt8](repeating: 0x66, count: 31)) else {
+        var encoded = InlineArray<32, UInt8>(repeating: 0x66)
+        encoded[0] = 0x58
+        guard let base = Self(decoding: encoded) else {
             preconditionFailure("the base point decodes")
         }
         return base
     }()
 
-    var encoded: [UInt8] {
+    var encoded: InlineArray<32, UInt8> {
         let inverse = z.inverse
         let sign = (x * inverse).bytes[0] & 1
         var bytes = (y * inverse).bytes
@@ -73,8 +74,7 @@ extension IETF.RFC.`8032`.Ed25519.Point {
         return Self(x: e * f, y: g * h, z: f * g, t: e * h)
     }
 
-    func multiplied(by scalar: [UInt8]) -> Self {
-        precondition(scalar.count == 32)
+    func multiplied(by scalar: InlineArray<32, UInt8>) -> Self {
         var r0 = Self.identity
         var r1 = self
         for index in stride(from: 255, through: 0, by: -1) {

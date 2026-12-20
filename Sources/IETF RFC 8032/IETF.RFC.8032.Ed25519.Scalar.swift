@@ -1,17 +1,18 @@
 extension IETF.RFC.`8032`.Ed25519 {
 
     @usableFromInline struct Scalar: Sendable {
-        let bytes: [UInt8]
+        let bytes: InlineArray<32, UInt8>
 
-        init(reducing wide: [UInt8]) {
-            precondition(wide.count == 64)
-            var limbs = wide.map(Int64.init)
+        init(reducing wide: InlineArray<64, UInt8>) {
+            var limbs = InlineArray<64, Int64>(repeating: 0)
+            for index in 0..<64 {
+                limbs[index] = Int64(wide[index])
+            }
             self.bytes = Self.reduce(&limbs)
         }
 
-        init(_ r: Self, plus k: Self, times s: [UInt8]) {
-            precondition(s.count == 32)
-            var limbs = [Int64](repeating: 0, count: 64)
+        init(_ r: Self, plus k: Self, times s: InlineArray<32, UInt8>) {
+            var limbs = InlineArray<64, Int64>(repeating: 0)
             for index in 0..<32 {
                 limbs[index] = Int64(r.bytes[index])
             }
@@ -27,19 +28,19 @@ extension IETF.RFC.`8032`.Ed25519 {
 
 extension IETF.RFC.`8032`.Ed25519.Scalar {
 
-    static let order: [Int64] = [
+    static let order: InlineArray<32, Int64> = [
         0xED, 0xD3, 0xF5, 0x5C, 0x1A, 0x63, 0x12, 0x58, 0xD6, 0x9C, 0xF7, 0xA2, 0xDE, 0xF9, 0xDE, 0x14,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x10,
     ]
 
-    static func isCanonical(_ bytes: [UInt8]) -> Bool {
+    static func isCanonical(_ bytes: InlineArray<32, UInt8>) -> Bool {
         for index in stride(from: 31, through: 0, by: -1) where Int64(bytes[index]) != order[index] {
             return Int64(bytes[index]) < order[index]
         }
         return false
     }
 
-    static func reduce(_ x: inout [Int64]) -> [UInt8] {
+    static func reduce(_ x: inout InlineArray<64, Int64>) -> InlineArray<32, UInt8> {
         for i in stride(from: 63, through: 32, by: -1) {
             var carry: Int64 = 0
             var j = i - 32
@@ -61,11 +62,10 @@ extension IETF.RFC.`8032`.Ed25519.Scalar {
         for j in 0..<32 {
             x[j] &-= carry &* order[j]
         }
-        var bytes: [UInt8] = []
-        bytes.reserveCapacity(32)
+        var bytes = InlineArray<32, UInt8>(repeating: 0)
         for i in 0..<32 {
             x[i + 1] &+= x[i] >> 8
-            bytes.append(UInt8(truncatingIfNeeded: x[i] & 255))
+            bytes[i] = UInt8(truncatingIfNeeded: x[i] & 255)
         }
         return bytes
     }

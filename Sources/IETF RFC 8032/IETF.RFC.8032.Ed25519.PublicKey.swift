@@ -2,45 +2,55 @@ extension IETF.RFC.`8032`.Ed25519 {
 
     @frozen public struct PublicKey: Sendable {
 
-        public let rawRepresentation: [UInt8]
+        let encoded: InlineArray<32, UInt8>
 
         let point: Point
 
         public init(rawRepresentation bytes: [UInt8]) throws(IETF.RFC.`8032`.Ed25519.Error) {
             guard bytes.count == 32 else { throw .keyLength(bytes.count) }
-            guard let point = Point(decoding: bytes) else { throw .encoding }
-            self.rawRepresentation = bytes
+            let encoded: InlineArray<32, UInt8> = IETF.RFC.`8032`.Ed25519.bytes(bytes)
+            guard let point = Point(decoding: encoded) else { throw .encoding }
+            self.encoded = encoded
             self.point = point
         }
 
         init(point: Point) {
-            self.rawRepresentation = point.encoded
+            self.encoded = point.encoded
             self.point = point
         }
     }
 }
 
+extension IETF.RFC.`8032`.Ed25519.PublicKey {
+
+    public var rawRepresentation: [UInt8] { IETF.RFC.`8032`.Ed25519.array(encoded) }
+}
+
 extension IETF.RFC.`8032`.Ed25519.PublicKey: Hashable {
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.rawRepresentation == rhs.rawRepresentation
+        IETF.RFC.`8032`.Ed25519.equal(lhs.encoded, rhs.encoded)
     }
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(rawRepresentation)
+        for index in 0..<32 {
+            hasher.combine(encoded[index])
+        }
     }
 }
 
 extension IETF.RFC.`8032`.Ed25519.PublicKey {
 
     public func isValidSignature(_ signature: IETF.RFC.`8032`.Ed25519.Signature, for message: [UInt8]) -> Bool {
-        let r = signature.r
-        let s = signature.s
+        let r = signature.half(from: 0)
+        let s = signature.half(from: 32)
         guard IETF.RFC.`8032`.Ed25519.Scalar.isCanonical(s) else { return false }
-        let k = IETF.RFC.`8032`.Ed25519.Scalar(reducing: IETF.RFC.`8032`.Ed25519.hash(r, rawRepresentation, message))
+        let k = IETF.RFC.`8032`.Ed25519.Scalar(
+            reducing: IETF.RFC.`8032`.Ed25519.hash(r.span.bytes, encoded.span.bytes, message.span.bytes)
+        )
         let sb = IETF.RFC.`8032`.Ed25519.Point.base.multiplied(by: s)
         let ka = point.negated.multiplied(by: k.bytes)
-        return sb.adding(ka).encoded == r
+        return IETF.RFC.`8032`.Ed25519.equal(sb.adding(ka).encoded, r)
     }
 
     public func isValidSignature(_ signature: [UInt8], for message: [UInt8]) -> Bool {
