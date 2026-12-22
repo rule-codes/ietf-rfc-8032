@@ -1,6 +1,6 @@
 extension IETF.RFC.`8032`.Ed25519 {
 
-    @frozen public struct PublicKey: Sendable {
+    @frozen public struct PublicKey {
 
         let encoded: InlineArray<32, UInt8>
 

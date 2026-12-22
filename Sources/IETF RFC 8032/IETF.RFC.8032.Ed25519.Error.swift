@@ -1,6 +1,6 @@
 extension IETF.RFC.`8032`.Ed25519 {
 
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
 
         case keyLength(Int)
 
@@ -9,3 +9,5 @@ extension IETF.RFC.`8032`.Ed25519 {
         case signatureLength(Int)
     }
 }
+
+extension IETF.RFC.`8032`.Ed25519.Error: Swift.Hashable {}

@@ -161,5 +161,20 @@ extension IETF.RFC.`8032`.Ed25519 {
             let signature = try Signature(rawRepresentation: hex(vector.signature))
             #expect(signature.r + signature.s == signature.rawRepresentation)
         }
+
+        @Test
+        func `equal keys and signatures count once in a set`() throws {
+            let vector = Self.vectors[1]
+            let key = try PrivateKey(rawRepresentation: hex(vector.secret))
+            let publicKey = try PublicKey(rawRepresentation: hex(vector.publicKey))
+            let otherKey = try PublicKey(rawRepresentation: hex(Self.vectors[0].publicKey))
+            #expect(Set([key.publicKey, publicKey, otherKey]) == [publicKey, otherKey])
+
+            let signature = try Signature(rawRepresentation: hex(vector.signature))
+            let other = try Signature(rawRepresentation: hex(Self.vectors[0].signature))
+            #expect(key.signature(for: hex(vector.message)) == signature)
+            #expect(signature != other)
+            #expect(Set([key.signature(for: hex(vector.message)), signature, other]) == [signature, other])
+        }
     }
 }

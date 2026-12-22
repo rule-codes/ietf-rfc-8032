@@ -1,6 +1,6 @@
 extension IETF.RFC.`8032`.Ed25519 {
 
-    @frozen public struct PrivateKey: Sendable {
+    @frozen public struct PrivateKey {
 
         public let rawRepresentation: [UInt8]
 

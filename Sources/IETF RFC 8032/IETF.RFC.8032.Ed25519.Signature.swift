@@ -1,6 +1,6 @@
 extension IETF.RFC.`8032`.Ed25519 {
 
-    @frozen public struct Signature: Sendable {
+    @frozen public struct Signature {
 
         let bytes: InlineArray<64, UInt8>
 
