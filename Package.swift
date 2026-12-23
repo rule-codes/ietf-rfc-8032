@@ -17,7 +17,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7748", branch: "main"),
-        .package(url: "https://github.com/rule-codes/nist-fips-180-4", branch: "main"),
+        .package(url: "https://github.com/rule-codes/nist-fips-180", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
     ],
     targets: [
@@ -26,7 +26,7 @@ let package = Package(
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "IETF RFC 7748", package: "ietf-rfc-7748"),
-                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4"),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
