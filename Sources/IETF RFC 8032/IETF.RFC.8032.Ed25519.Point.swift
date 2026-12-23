@@ -1,3 +1,5 @@
+import IETF_RFC_7748
+
 extension IETF.RFC.`8032`.Ed25519 {
 
     @usableFromInline struct Point: Sendable {
@@ -26,13 +28,13 @@ extension IETF.RFC.`8032`.Ed25519 {
             let v7 = v3.squared * v
             var x = u * v3 * (u * v7).root
             let vxx = v * x.squared
-            if vxx.equals(u) {
-            } else if vxx.equals(-u) {
-                x *= Field.sqrtM1
+            if vxx == u {
+            } else if vxx == -u {
+                x *= .sqrtM1
             } else {
                 return nil
             }
-            if x.isZero && sign == 1 { return nil }
+            if x == .zero && sign == 1 { return nil }
             if x.isNegative != (sign == 1) { x = -x }
             self.init(x: x, y: y, z: .one, t: x * y)
         }
@@ -40,6 +42,8 @@ extension IETF.RFC.`8032`.Ed25519 {
 }
 
 extension IETF.RFC.`8032`.Ed25519.Point {
+
+    typealias Field = IETF.RFC.`7748`.Curve25519.Field
 
     static let identity = Self(x: .zero, y: .one, z: .one, t: .zero)
 
@@ -65,7 +69,7 @@ extension IETF.RFC.`8032`.Ed25519.Point {
     func adding(_ other: Self) -> Self {
         let a = (y - x) * (other.y - other.x)
         let b = (y + x) * (other.y + other.x)
-        let c = t * IETF.RFC.`8032`.Ed25519.Field.d2 * other.t
+        let c = t * .d2 * other.t
         let d = (z + z) * other.z
         let e = b - a
         let f = d - c
@@ -88,9 +92,9 @@ extension IETF.RFC.`8032`.Ed25519.Point {
     }
 
     static func swap(_ a: inout Self, _ b: inout Self, _ bit: UInt64) {
-        IETF.RFC.`8032`.Ed25519.Field.swap(&a.x, &b.x, bit)
-        IETF.RFC.`8032`.Ed25519.Field.swap(&a.y, &b.y, bit)
-        IETF.RFC.`8032`.Ed25519.Field.swap(&a.z, &b.z, bit)
-        IETF.RFC.`8032`.Ed25519.Field.swap(&a.t, &b.t, bit)
+        Field.swap(&a.x, &b.x, if: bit)
+        Field.swap(&a.y, &b.y, if: bit)
+        Field.swap(&a.z, &b.z, if: bit)
+        Field.swap(&a.t, &b.t, if: bit)
     }
 }
