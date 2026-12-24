@@ -34,7 +34,8 @@ let package = Package(
             name: "IETF RFC 8032 Tests",
             dependencies: [
                 .target(name: "IETF RFC 8032")
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]

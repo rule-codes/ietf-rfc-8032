@@ -94,6 +94,13 @@ extension IETF.RFC.`8032`.Ed25519 {
             ),
         ]
 
+        @Test(arguments: Wycheproof.tests)
+        func `Wycheproof Ed25519 vectors`(_ test: Wycheproof.Test) throws {
+            let key = try PublicKey(rawRepresentation: hex(test.publicKey))
+            let verified = key.isValidSignature(hex(test.signature), for: hex(test.message))
+            #expect(verified == (test.result != .invalid))
+        }
+
         @Test(arguments: vectors)
         func `RFC 8032 section 7.1 vectors sign and verify`(_ vector: Vector) throws {
             let key = try PrivateKey(rawRepresentation: hex(vector.secret))
