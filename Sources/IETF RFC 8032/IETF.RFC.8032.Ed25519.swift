@@ -1,6 +1,6 @@
 extension IETF.RFC.`8032` {
 
-    @frozen public enum Ed25519 {}
+    public enum Ed25519 {}
 }
 
 extension IETF.RFC.`8032`.Ed25519 {
