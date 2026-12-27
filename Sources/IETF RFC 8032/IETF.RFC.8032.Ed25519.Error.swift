@@ -7,6 +7,8 @@ extension IETF.RFC.`8032`.Ed25519 {
         case encoding
 
         case signatureLength(Int)
+
+        case smallOrder
     }
 }
 

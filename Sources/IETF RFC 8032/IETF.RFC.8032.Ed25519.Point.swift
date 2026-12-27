@@ -67,6 +67,13 @@ extension IETF.RFC.`8032`.Ed25519.Point {
         return bytes
     }
 
+    var hasSmallOrder: Bool {
+        let double = adding(self)
+        let quadruple = double.adding(double)
+        let octuple = quadruple.adding(quadruple)
+        return octuple.x == .zero && octuple.y == octuple.z
+    }
+
     var negated: Self { Self(x: -x, y: y, z: z, t: -t) }
 
     func adding(_ other: Self) -> Self {

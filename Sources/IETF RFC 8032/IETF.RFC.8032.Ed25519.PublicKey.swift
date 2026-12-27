@@ -9,6 +9,7 @@ extension IETF.RFC.`8032`.Ed25519 {
         public init(rawRepresentation bytes: [UInt8]) throws(IETF.RFC.`8032`.Ed25519.Error) {
             guard let encoded: InlineArray<32, UInt8> = IETF.RFC.`8032`.Ed25519.bytes(bytes) else { throw .keyLength(bytes.count) }
             guard let point = Point(decoding: encoded) else { throw .encoding }
+            guard !point.hasSmallOrder else { throw .smallOrder }
             self.encoded = encoded
             self.point = point
         }

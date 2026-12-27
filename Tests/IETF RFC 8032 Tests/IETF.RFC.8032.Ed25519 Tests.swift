@@ -1,5 +1,6 @@
-import IETF_RFC_8032
 import Testing
+
+@testable import IETF_RFC_8032
 
 extension IETF.RFC.`8032`.Ed25519 {
     @Suite
@@ -94,8 +95,14 @@ extension IETF.RFC.`8032`.Ed25519 {
             ),
         ]
 
+        static let smallOrder = 152...159
+
         @Test(arguments: Wycheproof.tests)
         func `Wycheproof Ed25519 vectors`(_ test: Wycheproof.Test) throws {
+            if Self.smallOrder.contains(test.id) {
+                #expect(throws: Error.smallOrder) { try PublicKey(rawRepresentation: hex(test.publicKey)) }
+                return
+            }
             let key = try PublicKey(rawRepresentation: hex(test.publicKey))
             let verified = key.isValidSignature(hex(test.signature), for: hex(test.message))
             #expect(verified == (test.result != .invalid))
@@ -149,9 +156,23 @@ extension IETF.RFC.`8032`.Ed25519 {
         func `S equal to L is refused where the group equation holds`() throws {
             let identity = [1] + [UInt8](repeating: 0, count: 31)
             let order = hex("edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010")
-            let publicKey = try PublicKey(rawRepresentation: identity)
+            let publicKey = PublicKey(point: .identity)
             #expect(publicKey.isValidSignature(identity + [UInt8](repeating: 0, count: 32), for: []))
             #expect(!publicKey.isValidSignature(identity + order, for: []))
+        }
+
+        @Test(arguments: [
+            "0100000000000000000000000000000000000000000000000000000000000000",
+            "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+            "0000000000000000000000000000000000000000000000000000000000000000",
+            "0000000000000000000000000000000000000000000000000000000000000080",
+            "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+            "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+            "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+            "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+        ])
+        func `each of the eight points of small order is no public key`(encoded: String) {
+            #expect(throws: Error.smallOrder) { try PublicKey(rawRepresentation: hex(encoded)) }
         }
 
         @Test
