@@ -1,10 +1,13 @@
+internal import CPU
+
 extension IETF.RFC.`8032`.Ed25519 {
 
-    @usableFromInline struct Scalar: Sendable {
+    @usableFromInline struct Scalar: Sendable, BitwiseCopyable {
         let bytes: InlineArray<32, UInt8>
 
         init(reducing wide: InlineArray<64, UInt8>) {
             var limbs = InlineArray<64, Int64>(repeating: 0)
+            defer { CPU.Secret.wipe(&limbs) }
             for index in 0..<64 {
                 limbs[index] = Int64(wide[index])
             }
@@ -13,6 +16,7 @@ extension IETF.RFC.`8032`.Ed25519 {
 
         init(_ r: Self, plus k: Self, times s: InlineArray<32, UInt8>) {
             var limbs = InlineArray<64, Int64>(repeating: 0)
+            defer { CPU.Secret.wipe(&limbs) }
             for index in 0..<32 {
                 limbs[index] = Int64(r.bytes[index])
             }
