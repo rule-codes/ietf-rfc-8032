@@ -146,6 +146,15 @@ extension IETF.RFC.`8032`.Ed25519 {
         }
 
         @Test
+        func `S equal to L is refused where the group equation holds`() throws {
+            let identity = [1] + [UInt8](repeating: 0, count: 31)
+            let order = hex("edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010")
+            let publicKey = try PublicKey(rawRepresentation: identity)
+            #expect(publicKey.isValidSignature(identity + [UInt8](repeating: 0, count: 32), for: []))
+            #expect(!publicKey.isValidSignature(identity + order, for: []))
+        }
+
+        @Test
         func `lengths and encodings are checked`() throws {
             #expect(throws: Error.keyLength(31)) { try PrivateKey(rawRepresentation: [UInt8](repeating: 0, count: 31)) }
             #expect(throws: Error.keyLength(33)) { try PublicKey(rawRepresentation: [UInt8](repeating: 0, count: 33)) }
@@ -167,6 +176,7 @@ extension IETF.RFC.`8032`.Ed25519 {
             #expect(publicKey == key.publicKey)
             let signature = try Signature(rawRepresentation: hex(vector.signature))
             #expect(signature.r + signature.s == signature.rawRepresentation)
+            #expect(signature.r == Array(hex(vector.signature)[0..<32]))
         }
 
         @Test

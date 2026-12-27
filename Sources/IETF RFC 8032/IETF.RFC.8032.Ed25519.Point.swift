@@ -48,12 +48,15 @@ extension IETF.RFC.`8032`.Ed25519.Point {
     static let identity = Self(x: .zero, y: .one, z: .one, t: .zero)
 
     static let base: Self = {
-        var encoded = InlineArray<32, UInt8>(repeating: 0x66)
-        encoded[0] = 0x58
-        guard let base = Self(decoding: encoded) else {
-            preconditionFailure("the base point decodes")
-        }
-        return base
+        let x = Field(littleEndian: [
+            0x1A, 0xD5, 0x25, 0x8F, 0x60, 0x2D, 0x56, 0xC9, 0xB2, 0xA7, 0x25, 0x95, 0x60, 0xC7, 0x2C, 0x69,
+            0x5C, 0xDC, 0xD6, 0xFD, 0x31, 0xE2, 0xA4, 0xC0, 0xFE, 0x53, 0x6E, 0xCD, 0xD3, 0x36, 0x69, 0x21,
+        ])
+        let y = Field(littleEndian: [
+            0x58, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66,
+            0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66,
+        ])
+        return Self(x: x, y: y, z: .one, t: x * y)
     }()
 
     var encoded: InlineArray<32, UInt8> {
@@ -81,7 +84,8 @@ extension IETF.RFC.`8032`.Ed25519.Point {
     func multiplied(by scalar: InlineArray<32, UInt8>) -> Self {
         var r0 = Self.identity
         var r1 = self
-        for index in stride(from: 255, through: 0, by: -1) {
+        for step in 0..<256 {
+            let index = 255 - step
             let bit = UInt64(scalar[index >> 3] >> UInt8(index & 7) & 1)
             Self.swap(&r0, &r1, bit)
             r1 = r0.adding(r1)

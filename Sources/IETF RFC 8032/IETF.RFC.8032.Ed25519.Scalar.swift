@@ -34,24 +34,26 @@ extension IETF.RFC.`8032`.Ed25519.Scalar {
     ]
 
     static func isCanonical(_ bytes: InlineArray<32, UInt8>) -> Bool {
-        for index in stride(from: 31, through: 0, by: -1) where Int64(bytes[index]) != order[index] {
-            return Int64(bytes[index]) < order[index]
+        for step in 0..<32 {
+            let index = 31 - step
+            let byte = Int64(bytes[index])
+            if byte != order[index] { return byte < order[index] }
         }
         return false
     }
 
     static func reduce(_ x: inout InlineArray<64, Int64>) -> InlineArray<32, UInt8> {
-        for i in stride(from: 63, through: 32, by: -1) {
+        for step in 0..<32 {
+            let low = 31 - step
+            let top = x[low + 32]
             var carry: Int64 = 0
-            var j = i - 32
-            while j < i - 12 {
-                x[j] &+= carry &- 16 &* x[i] &* order[j - (i - 32)]
-                carry = (x[j] &+ 128) >> 8
-                x[j] &-= carry &* 256
-                j += 1
+            for index in 0..<20 {
+                x[low + index] &+= carry &- 16 &* top &* order[index]
+                carry = (x[low + index] &+ 128) >> 8
+                x[low + index] &-= carry &* 256
             }
-            x[j] &+= carry
-            x[i] = 0
+            x[low + 20] &+= carry
+            x[low + 32] = 0
         }
         var carry: Int64 = 0
         for j in 0..<32 {

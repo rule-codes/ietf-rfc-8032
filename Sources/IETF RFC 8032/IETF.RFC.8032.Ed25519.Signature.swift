@@ -4,9 +4,11 @@ extension IETF.RFC.`8032`.Ed25519 {
 
         let bytes: InlineArray<64, UInt8>
 
-        public init(rawRepresentation bytes: [UInt8]) throws(IETF.RFC.`8032`.Ed25519.Error) {
-            guard bytes.count == 64 else { throw .signatureLength(bytes.count) }
-            self.bytes = IETF.RFC.`8032`.Ed25519.bytes(bytes)
+        public init(rawRepresentation signature: [UInt8]) throws(IETF.RFC.`8032`.Ed25519.Error) {
+            guard let bytes: InlineArray<64, UInt8> = IETF.RFC.`8032`.Ed25519.bytes(signature) else {
+                throw .signatureLength(signature.count)
+            }
+            self.bytes = bytes
         }
 
         init(r: InlineArray<32, UInt8>, s: InlineArray<32, UInt8>) {
@@ -24,9 +26,9 @@ extension IETF.RFC.`8032`.Ed25519.Signature {
 
     public var rawRepresentation: [UInt8] { IETF.RFC.`8032`.Ed25519.array(bytes) }
 
-    public var r: [UInt8] { IETF.RFC.`8032`.Ed25519.array(bytes, to: 32) }
+    public var r: [UInt8] { IETF.RFC.`8032`.Ed25519.array(half(from: 0)) }
 
-    public var s: [UInt8] { IETF.RFC.`8032`.Ed25519.array(bytes, from: 32) }
+    public var s: [UInt8] { IETF.RFC.`8032`.Ed25519.array(half(from: 32)) }
 
     func half(from start: Int) -> InlineArray<32, UInt8> {
         var half = InlineArray<32, UInt8>(repeating: 0)
