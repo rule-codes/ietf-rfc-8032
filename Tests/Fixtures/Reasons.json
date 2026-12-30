@@ -12,47 +12,5 @@
     "claim": "safe",
     "reason": "`guard bytes.count == count else { return nil }` stands before the loop, and `index` comes from the indices of `result`, which has `count` elements: each is below `bytes.count`.",
     "writer": 10533
-  },
-  {
-    "place": "Sources/IETF RFC 8032/IETF.RFC.8032.Ed25519.PrivateKey.swift IETF.RFC.`8032`.Ed25519.PrivateKey.init call",
-    "digest": "8811ea54ea88cedc",
-    "claim": "unnoticeable",
-    "reason": "CPU.Secret.mark adds no instruction and changes no value: it only records for `rule codes secrets` that the seed is secret. Without it every result is the same, so no test can notice.",
-    "writer": 9743
-  },
-  {
-    "place": "Sources/IETF RFC 8032/IETF.RFC.8032.Ed25519.PrivateKey.swift IETF.RFC.`8032`.Ed25519.PrivateKey.init call",
-    "digest": "535fede100975d47",
-    "claim": "unnoticeable",
-    "reason": "CPU.Secret.release adds no instruction and changes no value: it only records for `rule codes secrets` that the finished public key is not secret. Without it every result is the same, so no test can notice.",
-    "writer": 9743
-  },
-  {
-    "place": "Sources/IETF RFC 8032/IETF.RFC.8032.Ed25519.PrivateKey.swift IETF.RFC.`8032`.Ed25519.PrivateKey.signature call",
-    "digest": "4375836ae5ec7f14",
-    "claim": "unnoticeable",
-    "reason": "CPU.Secret.mark adds no instruction and changes no value: it only records for `rule codes secrets` that the prefix is secret. Without it every result is the same, so no test can notice.",
-    "writer": 9743
-  },
-  {
-    "place": "Sources/IETF RFC 8032/IETF.RFC.8032.Ed25519.PrivateKey.swift IETF.RFC.`8032`.Ed25519.PrivateKey.signature call",
-    "digest": "e4afd6a2ad243b1c",
-    "claim": "unnoticeable",
-    "reason": "CPU.Secret.mark adds no instruction and changes no value: it only records for `rule codes secrets` that the scalar is secret. Without it every result is the same, so no test can notice.",
-    "writer": 9743
-  },
-  {
-    "place": "Sources/IETF RFC 8032/IETF.RFC.8032.Ed25519.PrivateKey.swift IETF.RFC.`8032`.Ed25519.PrivateKey.signature call",
-    "digest": "d7a66f865f2bbf19",
-    "claim": "unnoticeable",
-    "reason": "CPU.Secret.release adds no instruction and changes no value: it only records for `rule codes secrets` that the finished R of the signature is not secret. Without it every result is the same, so no test can notice.",
-    "writer": 9743
-  },
-  {
-    "place": "Sources/IETF RFC 8032/IETF.RFC.8032.Ed25519.PrivateKey.swift IETF.RFC.`8032`.Ed25519.PrivateKey.signature call",
-    "digest": "574d6fd7ed02549d",
-    "claim": "unnoticeable",
-    "reason": "CPU.Secret.release adds no instruction and changes no value: it only records for `rule codes secrets` that the finished S of the signature is not secret. Without it every result is the same, so no test can notice.",
-    "writer": 9743
   }
 ]
