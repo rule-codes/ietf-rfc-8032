@@ -1,19 +1,19 @@
 # ietf-rfc-8032
 
+An independent implementation of IETF RFC 8032. Not affiliated with, endorsed by or certified by the IETF.
+
 Ed25519 signing and verification, RFC 8032
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
+
+Besides its own tests, this package is covered by the public test data of ACVP and Wycheproof.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-8032", branch: "main")`
 - `.product(name: "IETF RFC 8032", package: "ietf-rfc-8032")`
-
-Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
-
-`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 
