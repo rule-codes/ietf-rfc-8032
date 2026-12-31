@@ -156,7 +156,7 @@ extension IETF.RFC.`8032`.Ed25519 {
         func `S equal to L is refused where the group equation holds`() throws {
             let identity = [1] + [UInt8](repeating: 0, count: 31)
             let order = hex("edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010")
-            let publicKey = PublicKey(point: .identity)
+            let publicKey = PublicKey(encoded: Point.identity.encoded, point: .identity)
             #expect(publicKey.isValidSignature(identity + [UInt8](repeating: 0, count: 32), for: []))
             #expect(!publicKey.isValidSignature(identity + order, for: []))
         }

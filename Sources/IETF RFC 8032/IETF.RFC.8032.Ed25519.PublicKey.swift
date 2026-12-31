@@ -14,8 +14,8 @@ extension IETF.RFC.`8032`.Ed25519 {
             self.point = point
         }
 
-        init(point: Point) {
-            self.encoded = point.encoded
+        init(encoded: InlineArray<32, UInt8>, point: Point) {
+            self.encoded = encoded
             self.point = point
         }
     }

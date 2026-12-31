@@ -24,9 +24,10 @@ extension IETF.RFC.`8032`.Ed25519 {
             key.scalar[0] &= 248
             key.scalar[31] &= 127
             key.scalar[31] |= 64
-            let publicKey = PublicKey(point: Point.base.multiplied(by: key.scalar))
-            CPU.Secret.release(publicKey.encoded.span.bytes)
-            self.publicKey = publicKey
+            let point = Point.base.multiplied(by: key.scalar)
+            var encoded = point.encoded
+            CPU.Secret.release(&encoded)
+            self.publicKey = PublicKey(encoded: encoded, point: point)
             self.held = CPU.Secret.Held(key)
         }
     }
@@ -41,20 +42,19 @@ extension IETF.RFC.`8032`.Ed25519.PrivateKey {
 
     public func signature(for message: [UInt8]) -> IETF.RFC.`8032`.Ed25519.Signature {
         var key = held.value
-        CPU.Secret.mark(key.prefix.span.bytes)
-        CPU.Secret.mark(key.scalar.span.bytes)
+        CPU.Secret.mark(&key)
         var r = IETF.RFC.`8032`.Ed25519.Scalar(reducing: IETF.RFC.`8032`.Ed25519.hash(key.prefix.span.bytes, message.span.bytes))
         defer {
             CPU.Secret.wipe(&key)
             CPU.Secret.wipe(&r)
         }
-        let encodedR = IETF.RFC.`8032`.Ed25519.Point.base.multiplied(by: r.bytes).encoded
-        CPU.Secret.release(encodedR.span.bytes)
+        var encodedR = IETF.RFC.`8032`.Ed25519.Point.base.multiplied(by: r.bytes).encoded
+        CPU.Secret.release(&encodedR)
         let k = IETF.RFC.`8032`.Ed25519.Scalar(
             reducing: IETF.RFC.`8032`.Ed25519.hash(encodedR.span.bytes, publicKey.encoded.span.bytes, message.span.bytes)
         )
-        let s = IETF.RFC.`8032`.Ed25519.Scalar(r, plus: k, times: key.scalar).bytes
-        CPU.Secret.release(s.span.bytes)
+        var s = IETF.RFC.`8032`.Ed25519.Scalar(r, plus: k, times: key.scalar).bytes
+        CPU.Secret.release(&s)
         return IETF.RFC.`8032`.Ed25519.Signature(r: encodedR, s: s)
     }
 }
